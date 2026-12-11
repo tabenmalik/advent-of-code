@@ -38,9 +38,14 @@ def part1(inp: str) -> int:
     return total
 
 
+def part2(inp: str) -> int:
+    barcode = "".join(inp.strip().splitlines())
+    return len(find_shortest_printing_instruction(barcode))
+
+
 if __name__ == "__main__":
     raise SystemExit(
-        aoc.entry(part1, part2=None, year=2026, day=4),
+        aoc.entry(part1, part2=part2, year=2026, day=4),
     )
 
 
@@ -70,3 +75,29 @@ import pytest  # noqa: E402
 )
 def test_part1(inp: str, result: int) -> None:
     assert result == part1(inp)
+
+
+@pytest.mark.parametrize(
+    "inp,result",
+    [
+        (
+            "rro??\n"
+            "?g\n"
+            "?g???\n"
+            "??r?????\n"
+            "??g?\n"
+            "??\n"
+            "yy?v?o\n"
+            "???v\n"
+            "b?g??\n"
+            "?y??v?or\n"
+            "????r?o\n"
+            "??\n"
+            "?????\n"
+            "?r??v?r\n",
+            16,
+        ),
+    ],
+)
+def test_part2(inp: str, result: int) -> None:
+    assert result == part2(inp)
