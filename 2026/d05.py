@@ -7,6 +7,8 @@ from typing import Self
 
 import aoc
 
+MAX_TIME = 10000
+
 
 class MicrowaveButton(Protocol):
     def apply(self, current_time: int) -> int: ...
@@ -29,7 +31,8 @@ class Append:
         return cls(int(value))
 
     def apply(self, current_time: int) -> int:
-        return int(str(current_time) + str(self._value))
+        value = int(str(current_time) + str(self._value))
+        return value if value < MAX_TIME else current_time
 
     @classmethod
     def matches(cls, button_str: str) -> bool:
@@ -53,7 +56,8 @@ class Multiply:
         return cls(int(value))
 
     def apply(self, current_time: int) -> int:
-        return current_time * self._value
+        value = current_time * self._value
+        return value if value < MAX_TIME else current_time
 
     @classmethod
     def matches(cls, button_str: str) -> bool:
@@ -77,7 +81,8 @@ class Divide:
         return cls(int(value))
 
     def apply(self, current_time: int) -> int:
-        return current_time // self._value
+        value = current_time // self._value
+        return value if value < MAX_TIME else current_time
 
     @classmethod
     def matches(cls, button_str: str) -> bool:
@@ -103,12 +108,13 @@ class Replace:
         return cls(target, replacement)
 
     def apply(self, current_time: int) -> int:
-        return int(
+        value = int(
             str(current_time).replace(
                 str(self._target),
                 str(self._replacement),
             ),
         )
+        return value if value < MAX_TIME else current_time
 
     @classmethod
     def matches(cls, button_str: str) -> bool:
@@ -126,7 +132,8 @@ class Octal:
         return cls()
 
     def apply(self, current_time: int) -> int:
-        return int(oct(current_time)[2:])
+        value = int(oct(current_time)[2:])
+        return value if value < MAX_TIME else current_time
 
     @classmethod
     def matches(cls, button_str: str) -> bool:
@@ -144,7 +151,8 @@ class Backspace:
         return cls()
 
     def apply(self, current_time: int) -> int:
-        return int(str(current_time)[:-1] or 0)
+        value = int(str(current_time)[:-1] or 0)
+        return value if value < MAX_TIME else current_time
 
     @classmethod
     def matches(cls, button_str: str) -> bool:
@@ -193,9 +201,29 @@ def part1(inp: str) -> int:
     return sum(results)
 
 
+def part2(inp: str) -> int:
+    buttons = parse_buttons(inp)
+
+    results = {0}
+    combos: list[tuple[MicrowaveButton, ...]] = [
+        (button,) for button in buttons
+    ]
+
+    while combos:
+        combo = combos.pop()
+        result = compute_button_presses(combo)
+        if result in results:
+            continue
+        results.add(result)
+        for button in buttons:
+            combos.append((*combo, button))
+
+    return sum(results)
+
+
 if __name__ == "__main__":
     raise SystemExit(
-        aoc.entry(part1, part2=None, year=2026, day=5),
+        aoc.entry(part1, part2=part2, year=2026, day=5),
     )
 
 
@@ -212,3 +240,14 @@ import pytest  # noqa: E402
 )
 def test_part1(inp: str, result: int) -> None:
     assert result == part1(inp)
+
+
+@pytest.mark.parametrize(
+    "inp,result",
+    [
+        ("[9] [*9] [/2] [1->9] [oct] [bksp]\n", 35332647),
+        (aoc.get_input(2026, 6), 38080805),
+    ],
+)
+def test_part2(inp: str, result: int) -> None:
+    assert result == part2(inp)
